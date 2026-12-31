@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: order-processing
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+    consumer:
+      group-id: inventory-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.rushikesh.orders.*
+        spring.json.value.default.type: com.rushikesh.orders.domain.OrderEvent
+    listener:
+      ack-mode: record
+
+server:
+  port: ${PORT:8080}
+
+app:
+  kafka:
+    order-topic: ${ORDER_TOPIC:orders.created}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
